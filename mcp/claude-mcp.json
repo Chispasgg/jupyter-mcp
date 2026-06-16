@@ -1,0 +1,18 @@
+{
+  "//": "Bloque de ejemplo para registrar el MCP de Jupyter en Claude Code.",
+  "//_uso": "Copia el contenido de 'mcpServers' en tu ~/.claude.json (scope user) o en un .mcp.json del proyecto. Ajusta URL y token.",
+  "mcpServers": {
+    "jupyter": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "jupyter-mcp-server@latest",
+        "--jupyter-url",
+        "http://localhost:8888",
+        "--jupyter-token",
+        "bootcamp-token"
+      ],
+      "env": {}
+    }
+  }
+}

@@ -1,0 +1,85 @@
+services:
+  jupyter:
+    image: ${JUPYTER_IMAGE:-jupyter/datascience-notebook:latest}
+    container_name: ${JUPYTER_CONTAINER_NAME:-pgg_jupyter}
+    restart: unless-stopped
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    ports:
+      - "${JUPYTER_HOST_PORT:-8888}:8888"
+    volumes:
+      - ${JUPYTER_DATA_DIR:-./archivos_datos}:/home/jovyan/archivos_datos:rw
+      - ${JUPYTER_WORK_DIR:-./work}:/home/jovyan/work:rw
+      - ${JUPYTER_CONFIG_DIR:-./config}:/home/jovyan/project_config:ro
+      - ${JUPYTER_SCRIPTS_DIR:-./scripts}:/home/jovyan/project_scripts:ro
+      - ${JUPYTER_VENV_VOLUME:-./.jupyter_state/venvs/project-default}:/home/jovyan/.venvs/project-default:rw
+      - ${JUPYTER_PIP_CACHE_VOLUME:-./.jupyter_state/pip-cache}:/home/jovyan/.cache/pip:rw
+      - ${JUPYTER_NODE_PREFIX_DIR:-./.jupyter_state/node-prefix}:/home/jovyan/.local/node-prefix:rw
+      - ${JUPYTER_R_LIBS_DIR:-./.jupyter_state/R/library}:/home/jovyan/.local/share/R/library:rw
+      - ${JUPYTER_JULIA_DEPOT_DIR:-./.jupyter_state/julia}:/home/jovyan/.julia:rw
+      - ${JUPYTER_BIN_DIR:-./.jupyter_state/bin}:/home/jovyan/.local/bin-extra:rw
+      - ${JUPYTER_APP_DATA_DIR:-./.jupyter_state/jupyter-data}:/home/jovyan/.jupyter-data:rw
+      - ${JUPYTER_RUNTIME_DIR_HOST:-./.jupyter_state/jupyter-runtime}:/home/jovyan/.jupyter-runtime:rw
+      - ${JUPYTER_SERVER_PREFIX_DIR:-./.jupyter_state/jupyter-server-prefix}:/home/jovyan/.jupyter-server-prefix:rw
+      - ${JUPYTERLAB_SETTINGS_DIR_HOST:-./.jupyter_state/jupyterlab-settings}:/home/jovyan/.jupyterlab-settings:rw
+    environment:
+      TZ: ${JUPYTER_TZ:-Europe/Madrid}
+      JUPYTER_ENABLE_LAB: "yes"
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:-change-me}
+      NB_UID: ${HOST_UID:-1000}
+      NB_GID: ${HOST_GID:-1000}
+      JUPYTER_SERVER_ROOT_DIR: ${JUPYTER_SERVER_ROOT_DIR:-/home/jovyan/work}
+      JUPYTER_SERVER_SHUTDOWN_TIMEOUT: ${JUPYTER_SERVER_SHUTDOWN_TIMEOUT:-7200}
+      JUPYTER_KERNEL_CULL_ENABLED: ${JUPYTER_KERNEL_CULL_ENABLED:-true}
+      JUPYTER_KERNEL_CULL_INTERVAL: ${JUPYTER_KERNEL_CULL_INTERVAL:-300}
+      JUPYTER_KERNEL_CULL_TIMEOUT: ${JUPYTER_KERNEL_CULL_TIMEOUT:-3600}
+      JUPYTER_ALLOW_HIDDEN: ${JUPYTER_ALLOW_HIDDEN:-false}
+      JUPYTER_TERMINALS_ENABLED: ${JUPYTER_TERMINALS_ENABLED:-true}
+      JUPYTER_PERSISTENT_VENV: /home/jovyan/.venvs/project-default
+      JUPYTER_REQUIREMENTS_FILE: /home/jovyan/project_config/requirements.txt
+      JUPYTER_REQUIREMENTS_AUTO_SYNC: ${JUPYTER_REQUIREMENTS_AUTO_SYNC:-true}
+      JUPYTER_SERVER_REQUIREMENTS_FILE: /home/jovyan/project_config/jupyter-server-requirements.txt
+      JUPYTER_SERVER_PREFIX: /home/jovyan/.jupyter-server-prefix
+      JUPYTER_LSP_ENABLE_AUTO_INSTALL: ${JUPYTER_LSP_ENABLE_AUTO_INSTALL:-true}
+      JUPYTER_LSP_NPM_FILE: /home/jovyan/project_config/lsp-npm.txt
+      JUPYTER_LSP_PYTHON_FILE: /home/jovyan/project_config/lsp-python.txt
+      JUPYTER_LSP_R_FILE: /home/jovyan/project_config/lsp-r.txt
+      JUPYTER_LSP_JULIA_FILE: /home/jovyan/project_config/lsp-julia.txt
+      JUPYTER_LSP_BINARIES_FILE: /home/jovyan/project_config/lsp-binaries.ini
+      JUPYTER_LSP_NODE_PREFIX: /home/jovyan/.local/node-prefix
+      JUPYTER_LSP_R_LIBS_USER: /home/jovyan/.local/share/R/library
+      JUPYTER_LSP_JULIA_DEPOT_PATH: /home/jovyan/.julia
+      JUPYTER_LSP_BIN_DIR: /home/jovyan/.local/bin-extra
+      JUPYTER_DATA_DIR: /home/jovyan/.jupyter-data
+      JUPYTER_RUNTIME_DIR: /home/jovyan/.jupyter-runtime
+      JUPYTER_CONFIG_PATH: /home/jovyan/project_config
+      JUPYTERLAB_SETTINGS_DIR: /home/jovyan/.jupyterlab-settings
+      JUPYTERLAB_DISPLAY_LANGUAGE: ${JUPYTERLAB_DISPLAY_LANGUAGE:-es-ES}
+      JUPYTER_KERNEL_NAME: ${JUPYTER_KERNEL_NAME:-project-default}
+      JUPYTER_KERNEL_DISPLAY_NAME: ${JUPYTER_KERNEL_DISPLAY_NAME:-Python (project-default)}
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: ${JUPYTER_PIDS_LIMIT:-256}
+    ulimits:
+      nofile:
+        soft: ${JUPYTER_NOFILE_SOFT:-4096}
+        hard: ${JUPYTER_NOFILE_HARD:-8192}
+    mem_limit: ${JUPYTER_MEM_LIMIT:-24g}
+    memswap_limit: ${JUPYTER_MEMSWAP_LIMIT:-24g}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - python -c "import os, sys, urllib.request; token = os.environ['JUPYTER_TOKEN']; url = f'http://127.0.0.1:8888/api/status?token={token}'; sys.exit(0 if urllib.request.urlopen(url, timeout=3).status == 200 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    command:
+      - /bin/bash
+      - /home/jovyan/project_scripts/bootstrap_jupyter_env.sh

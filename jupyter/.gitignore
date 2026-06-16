@@ -1,0 +1,9 @@
+# Generado automáticamente por scripts/jupyterctl.py a partir de config/config.ini
+.env.jupyter
+
+# Estado persistente del entorno (venv, caches, kernels, ajustes de JupyterLab)
+.jupyter_state/
+
+# Checkpoints y documentos virtuales de Jupyter
+**/.ipynb_checkpoints/
+**/.virtual_documents/

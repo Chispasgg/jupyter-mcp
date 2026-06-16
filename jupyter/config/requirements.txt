@@ -1,0 +1,31 @@
+# Add one package specification per line.
+# Examples:
+# pandas==2.2.3
+# seaborn>=0.13,<0.14
+
+# Core numerics and tabular data
+numpy
+pandas
+scipy
+pyarrow
+
+# Visualization
+matplotlib
+seaborn
+plotly
+altair
+
+# Machine learning and statistics
+scikit-learn
+statsmodels
+
+# Notebook and interactive utilities
+ipywidgets
+ipympl
+jinja2
+
+# Data I/O and quality-of-life
+openpyxl
+xlsxwriter
+python-dotenv
+tqdm

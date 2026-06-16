@@ -1,0 +1,12 @@
+bash-language-server
+dockerfile-language-server-nodejs
+javascript-typescript-langserver
+pyright
+sql-language-server
+typescript
+typescript-language-server
+unified-language-server
+vscode-css-languageserver-bin
+vscode-html-languageserver-bin
+vscode-json-languageserver-bin
+yaml-language-server

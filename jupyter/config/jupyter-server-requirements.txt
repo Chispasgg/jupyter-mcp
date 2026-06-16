@@ -1,0 +1,2 @@
+jupyter-collaboration
+jupyterlab-language-pack-es-ES
