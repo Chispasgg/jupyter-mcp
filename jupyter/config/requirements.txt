@@ -29,3 +29,7 @@ openpyxl
 xlsxwriter
 python-dotenv
 tqdm
+
+# Apps de datos / dashboards
+nbformat  # soporte de renderizado Plotly en el kernel
+streamlit
